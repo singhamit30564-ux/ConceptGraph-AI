@@ -1,9 +1,7 @@
 # 🧠 ConceptGraph AI — Root-Cause Learning & Misconception Mapper
 
 > **Built for Edvinci AI Hackathon 2026 (Theme: AI in Education)**  
-> *Don't just summarize — find the exact missing prerequisite holding a student back.*
-
-[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-38bdf8?style=for-the-badge)](https://<your-username>.github.io/ConceptGraph-AI/)
+> *Don't just summarize — find the exact missing prerequisite holding a student 
 [![License](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](#license)
 
 ---
