@@ -29,6 +29,8 @@
       color: var(--text);
       min-height: 100vh;
       line-height: 1.55;
+      overflow-x: hidden;
+      overflow-wrap: break-word;
     }
 
     header {
@@ -197,6 +199,22 @@
 
     @media (max-width: 880px) {
       .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      header { padding: 12px 14px; }
+      .brand { font-size: 1.05rem; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1 1 auto; text-align: center; white-space: nowrap; }
+      .container { padding: 16px 12px 48px; }
+      .hero-panel { padding: 16px; }
+      .hero-panel h1 { font-size: 1.25rem; }
+      .search-row input { flex: 1 1 100%; }
+      .search-row .btn { flex: 1 1 100%; }
+      .card { padding: 16px; }
+      .api-grid { grid-template-columns: 1fr; }
+      .preset-chip { font-size: 0.74rem; }
+      .progress-pill { font-size: 0.72rem; }
     }
 
     .card {
@@ -383,6 +401,7 @@
   </div>
   <div class="header-actions">
     <button class="btn" onclick="toggleApiDrawer()">⚙️ Live AI Key</button>
+    <button class="btn" onclick="downloadStudyPlan()">📥 Study Plan (.md)</button>
     <button class="btn btn-primary" onclick="resetCurrentProgress()">↻ Reset Graph</button>
   </div>
 </header>
@@ -397,11 +416,11 @@
     <div class="api-grid">
       <div>
         <label style="font-size:0.76rem; color:var(--muted);">Endpoint URL</label>
-        <input id="apiUrl" type="text" value="https://openrouter.ai/api/v1/chat/completions" />
+        <input id="apiUrl" type="text" value="https://api.groq.com/openai/v1/chat/completions" />
       </div>
       <div>
         <label style="font-size:0.76rem; color:var(--muted);">Model ID</label>
-        <input id="apiModel" type="text" value="qwen/qwen3-32b:free" />
+        <input id="apiModel" type="text" value="llama-3.3-70b-versatile" />
       </div>
       <div>
         <label style="font-size:0.76rem; color:var(--muted);">API Key (Stored only in browser RAM)</label>
@@ -424,6 +443,8 @@
       <button class="preset-chip" onclick="loadPreset('dna')">🧬 DNA Transcription & Mutations</button>
       <button class="preset-chip" onclick="loadPreset('recursion')">💻 Recursion in Programming</button>
       <button class="preset-chip" onclick="loadPreset('newton')">🚀 Newton's Second Law</button>
+      <button class="preset-chip" onclick="loadPreset('crispr')">🧬 CRISPR-Cas9 Gene Editing</button>
+      <button class="preset-chip" onclick="loadPreset('bonding')">⚛️ Chemical Bonding & VSEPR</button>
     </div>
     <div id="loader" class="loader">⏳ AI is mapping prerequisite nodes & misconception traps...</div>
   </div>
@@ -663,6 +684,144 @@
           remediation: "Whenever you see 'constant velocity', immediately write F_net = 0."
         }
       ]
+    },
+    crispr: {
+      topic: "CRISPR-Cas9 Gene Editing",
+      nodes: [
+        {
+          stage: "Foundation 1 • Targeting",
+          title: "Guide RNA & PAM Recognition",
+          sub: "How Cas9 locates the correct DNA locus.",
+          summary: "The single guide RNA (sgRNA) base-pairs with a 20-nt sequence complementary to the target DNA. Immediately adjacent must be a Protospacer Adjacent Motif (PAM, e.g. NGG for SpCas9); without PAM, Cas9 cannot bind and cut.",
+          question: "Why does Cas9 fail to cut a 20-nt sequence that perfectly matches the guide RNA but has no adjacent PAM?",
+          options: [
+            "The guide RNA cannot fold into its active shape",
+            "PAM is required for Cas9 to bind and unlock its nuclease domains",
+            "The target DNA must first be methylated",
+            "PAM lets the cell repair the resulting break"
+          ],
+          answer: 1,
+          explanation: "PAM is the 'permission' signal: SpCas9 checks for NGG before stabilizing the RNA-DNA duplex. No PAM means no cleavage, regardless of match quality.",
+          remediation: "Design guides only where an NGG PAM follows the 20-nt protospacer on the non-target strand."
+        },
+        {
+          stage: "Foundation 2 • Cleavage",
+          title: "Cas9 Double-Strand Break",
+          sub: "HNH + RuvC domains cut both DNA strands.",
+          summary: "After PAM recognition and RNA-DNA matching, Cas9's HNH and RuvC nuclease domains each cut one strand ~3 bp upstream of the PAM, generating a blunt-ended double-strand break (DSB).",
+          question: "Where, relative to the PAM, does SpCas9 create the double-strand break?",
+          options: [
+            "About 3 bp upstream of the PAM, inside the protospacer",
+            "Exactly at the PAM sequence itself",
+            "Far downstream on the opposite chromosome",
+            "Only on the guide RNA strand"
+          ],
+          answer: 0,
+          explanation: "SpCas9 makes a blunt cut ~3 nucleotides 5' of the PAM, within the 20-nt protospacer — not at the PAM site.",
+          remediation: "Draw the cut ~3 bp before the PAM inside the protospacer; the break is blunt, not staggered."
+        },
+        {
+          stage: "Target Concept • Synthesis",
+          title: "Repair Pathways: NHEJ vs. HDR",
+          sub: "Two competing routes heal the break.",
+          summary: "The cell repairs a DSB mainly by Non-Homologous End Joining (NHEJ, fast, error-prone, creates indels) or Homology-Directed Repair (HDR, uses a donor template, precise — active only in S/G2). NHEJ dominates, so knockouts are easier than precise edits.",
+          question: "You want to insert a precise 12-bp epitope tag using a donor template. Which pathway must you favor, and when is it available?",
+          options: [
+            "NHEJ, available throughout the whole cell cycle",
+            "HDR, only in S/G2 phase when a sister chromatid or donor exists",
+            "Base excision repair, which is always active",
+            "Mismatch repair, during mitosis"
+          ],
+          answer: 1,
+          explanation: "HDR needs a homologous donor and is largely restricted to S/G2, so precise knock-ins are far rarer than NHEJ-driven indels.",
+          remediation: "Favor HDR by synchronizing cells to S/G2 or transiently suppressing NHEJ (e.g., inhibit Ku70/80 or DNA-PKcs)."
+        },
+        {
+          stage: "Misconception Trap ⚠️",
+          title: "Off-Target Cleavage",
+          sub: "Guides tolerate mismatches, especially outside the seed.",
+          summary: "sgRNAs tolerate a few mismatches, particularly away from the PAM-proximal seed region, so Cas9 can cut unintended genomic loci — producing confounding off-target mutations.",
+          question: "A guide for gene A also cuts gene B, which differs by 3 mismatches in the non-seed region. Which statement is correct?",
+          options: [
+            "Three mismatches make off-target cutting impossible",
+            "3 mismatches, especially outside the seed, can still permit cleavage in accessible chromatin",
+            "Only perfect matches are ever cut",
+            "Mismatches always strengthen Cas9 binding"
+          ],
+          answer: 1,
+          explanation: "Cas9 tolerates mismatches away from the seed; off-target activity rises with chromatin accessibility, so 3 mismatches do not guarantee specificity.",
+          remediation: "Use in silico off-target prediction, high-fidelity Cas9 variants (e.g., HiFi), and truncated guides to minimize off-targets."
+        }
+      ]
+    },
+    bonding: {
+      topic: "Chemical Bonding & VSEPR Geometry",
+      nodes: [
+        {
+          stage: "Foundation 1 • Electron Accounting",
+          title: "Valence Electrons & the Octet Rule",
+          sub: "Counting outermost electrons to predict bonding.",
+          summary: "Valence electrons (outer shell) drive bonding. The octet rule says main-group atoms tend to gain, lose, or share electrons to reach 8 valence electrons (a full s/p shell), mimicking noble-gas stability.",
+          question: "How many valence electrons does neutral chlorine (Group 17) have, and what does it tend to do to reach an octet?",
+          options: [
+            "7; gain (or share) 1 electron to complete its octet",
+            "17; lose 1 electron",
+            "8; it is already stable",
+            "3; gain 5 electrons"
+          ],
+          answer: 0,
+          explanation: "Chlorine is ns2 np5 with 7 valence electrons; it needs 1 more for 8, so it gains or shares one.",
+          remediation: "Map group number (1-2, 13-18 -> 1,2,3..8 valence e-) and aim for 8 around each atom (2 for H)."
+        },
+        {
+          stage: "Foundation 2 • Bond Types",
+          title: "Covalent vs. Coordinate (Dative) Bonds",
+          sub: "Shared pairs from one atom or both.",
+          summary: "In a normal covalent bond each atom contributes one electron to the shared pair. In a coordinate (dative) bond, both electrons come from a single donor atom (e.g., NH3 -> BF3 forms F3B<-NH3). Once formed, coordinate bonds are indistinguishable from ordinary covalent bonds.",
+          question: "In the adduct F3B<-NH3, which atom donates BOTH electrons of the B-N bond?",
+          options: [
+            "Boron, which is electron-deficient",
+            "Nitrogen, which holds a lone pair",
+            "Fluorine",
+            "Hydrogen"
+          ],
+          answer: 1,
+          explanation: "NH3's lone pair on N is donated into B's empty orbital, forming a coordinate bond; N provides both electrons of that shared pair.",
+          remediation: "Find a lone-pair donor (N, O, S) and an electron-pair acceptor (Lewis acid); draw the arrow from donor to acceptor."
+        },
+        {
+          stage: "Target Concept • Synthesis",
+          title: "Hybridization & Molecular Shape (sp3 / sp2)",
+          sub: "Mixing orbitals sets the geometry.",
+          summary: "Hybridization mixes atomic orbitals into equivalent hybrids: 4 electron domains -> sp3 (tetrahedral, ~109.5), 3 domains -> sp2 (trigonal planar, 120), 2 domains -> sp (linear, 180). Count domains as bonds plus lone pairs.",
+          question: "Carbon in ethene (H2C=CH2) forms one double bond and two C-H bonds. What is its hybridization and geometry?",
+          options: [
+            "sp3, tetrahedral",
+            "sp2, trigonal planar",
+            "sp, linear",
+            "sp3d, trigonal bipyramidal"
+          ],
+          answer: 1,
+          explanation: "Three electron domains (the double bond counts as one domain, plus two single bonds) give sp2 hybridization and trigonal-planar, ~120 geometry.",
+          remediation: "Count sigma bonds + lone pairs; double and triple bonds count as ONE domain for electron-domain geometry."
+        },
+        {
+          stage: "Misconception Trap ⚠️",
+          title: "Lone-Pair Repulsion Shrinks Bond Angles",
+          sub: "Non-bonding pairs occupy more space.",
+          summary: "Lone pairs repel more strongly than bonding pairs, compressing bond angles. NH3 (1 lone pair) is 107, not 109.5; H2O (2 lone pairs) is 104.5 — both remain sp3 but bent/pyramidal, not tetrahedral.",
+          question: "Ammonia (NH3) has 4 electron domains around N (sp3) yet its H-N-H angle is 107, not 109.5. Why?",
+          options: [
+            "The N-H bonds are ionic",
+            "The lone pair repels bonding pairs more strongly, compressing the angle",
+            "Hydrogen is larger than nitrogen",
+            "It is actually sp2"
+          ],
+          answer: 1,
+          explanation: "Lone-pair to bond-pair repulsion exceeds bond-pair to bond-pair repulsion, pushing the three N-H bonds closer to 107 (vs the ideal 109.5).",
+          remediation: "Apply VSEPR order LP-LP > LP-BP > BP-BP: more lone pairs give smaller bond angles for the same hybridization."
+        }
+      ]
     }
   };
 
@@ -696,6 +855,56 @@
     renderGraph();
     selectNode(selectedNodeIdx);
     updateDiagnosis();
+  }
+
+  function downloadStudyPlan() {
+    if (!currentGraph) return alert("Generate a concept graph first!");
+
+    const date = new Date().toISOString().slice(0, 10);
+    const mastered = currentGraph.nodes.filter((_, i) => nodeStatus[i] === "mastered");
+    const gaps = currentGraph.nodes.filter((_, i) => nodeStatus[i] === "gap");
+
+    let md = "";
+    md += `# ConceptGraph AI — Study Plan\n\n`;
+    md += `**Topic:** ${currentGraph.topic}\n`;
+    md += `**Generated:** ${date}\n\n`;
+    md += `## Mastery Summary\n\n`;
+    md += `- ✅ Mastered: ${mastered.length} / 4\n`;
+    md += `- ❌ Gaps Detected: ${gaps.length} / 4\n\n`;
+
+    md += `## ✅ Mastered Nodes\n\n`;
+    if (mastered.length === 0) md += `_None yet — keep practicing!_\n\n`;
+    currentGraph.nodes.forEach((n, i) => {
+      if (nodeStatus[i] === "mastered") {
+        md += `### ${i + 1}. ${n.title} _(${n.stage})_\n\n`;
+        md += `**Intuition:** ${n.summary}\n\n`;
+        md += `**Diagnostic:** ${n.question}\n\n`;
+        md += `**Why it's right:** ${n.explanation}\n\n`;
+      }
+    });
+
+    md += `## ❌ Gap Detected — Priority Fixes\n\n`;
+    if (gaps.length === 0) md += `_No gaps detected. Full concept mastery! :tada:_\n\n`;
+    currentGraph.nodes.forEach((n, i) => {
+      if (nodeStatus[i] === "gap") {
+        md += `### ${i + 1}. ${n.title} _(${n.stage})_\n\n`;
+        md += `**Intuition:** ${n.summary}\n\n`;
+        md += `**Diagnostic:** ${n.question}\n\n`;
+        md += `**Root-cause explanation:** ${n.explanation}\n\n`;
+        md += `**Remediation steps:** ${n.remediation}\n\n`;
+      }
+    });
+
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const safe = currentGraph.topic.replace(/[^\w\-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "topic";
+    a.download = `study-plan-${safe}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   function renderGraph() {
@@ -802,6 +1011,28 @@
     }
   }
 
+  function validateGraph(data) {
+    if (!data || typeof data !== "object") throw new Error("Invalid graph payload.");
+    if (!Array.isArray(data.nodes) || data.nodes.length !== 4) {
+      throw new Error("Concept graph must contain exactly 4 nodes (Foundation 1, Foundation 2, Target Concept, Misconception Trap).");
+    }
+    data.nodes.forEach((n, i) => {
+      const label = `Node ${i + 1}`;
+      if (!n || typeof n !== "object") throw new Error(`${label} is missing.`);
+      if (!Array.isArray(n.options) || n.options.length !== 4) {
+        throw new Error(`${label} must have exactly 4 options.`);
+      }
+      if (typeof n.answer !== "number" || !Number.isInteger(n.answer) || n.answer < 0 || n.answer > 3) {
+        throw new Error(`${label} answer must be an integer index between 0 and 3.`);
+      }
+      if (!n.title || !n.summary || !n.question) {
+        throw new Error(`${label} is missing required fields (title, summary, or question).`);
+      }
+    });
+    if (!data.topic) data.topic = "Custom Topic";
+    return data;
+  }
+
   async function handleGenerateTopic() {
     const topic = document.getElementById("topicInput").value.trim();
     if (!topic) return alert("Please enter a topic first!");
@@ -812,6 +1043,8 @@
     if (lower.includes("dna") || lower.includes("transcription")) return loadPreset("dna");
     if (lower.includes("recursion")) return loadPreset("recursion");
     if (lower.includes("newton")) return loadPreset("newton");
+    if (lower.includes("crispr") || lower.includes("cas9") || lower.includes("gene editing")) return loadPreset("crispr");
+    if (lower.includes("bond") || lower.includes("vsepr") || lower.includes("hybridiz")) return loadPreset("bonding");
 
     const apiKey = document.getElementById("apiKey").value.trim();
     const apiUrl = document.getElementById("apiUrl").value.trim();
@@ -826,7 +1059,7 @@
             stage: "Foundation 1 • Core Definition",
             title: `Fundamental Principles of ${topic}`,
             sub: "Core definitions, units, and baseline intuition.",
-            summary: `Before solving complex problems in ${topic}, you must master its governing definitions and conserved quantities. (Add a free OpenRouter/Groq key in 'Live AI Key' for full custom AI generation!)`,
+            summary: `Before solving complex problems in ${topic}, you must master its governing definitions and conserved quantities. (Add a free Groq key in 'Live AI Key' for full custom AI generation!)`,
             question: `What is the best first step when analyzing a new problem in ${topic}?`,
             options: [
               "Memorize the final formula without checking conditions",
@@ -923,8 +1156,14 @@ Include exactly 4 nodes: Foundation 1, Foundation 2, Target Concept, and Misconc
         })
       });
       const json = await res.json();
-      const rawText = json.choices[0].message.content.replace(/```json|```/g, "").trim();
-      const parsed = JSON.parse(rawText);
+      if (!res.ok || !json.choices?.[0]) {
+        throw new Error(json.error?.message || `API request failed with status ${res.status}.`);
+      }
+      const content = json.choices[0].message.content;
+      const match = content.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("AI response did not contain a valid JSON concept graph.");
+      const parsed = JSON.parse(match[0]);
+      validateGraph(parsed);
       initGraph(parsed);
     } catch (err) {
       alert("Live API call failed (" + err.message + "). Check your API key/model or use the instant presets!");
