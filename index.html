@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConceptGraph AI — Root-Cause Learning & Misconception Mapper</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0f1e3a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #030712;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border: none;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
+    }
+    .btn-primary:hover { opacity: 0.94; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    .hero-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .hero-panel h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .hero-panel p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 16px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-row input {
+      flex: 1 1 260px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-row input:focus { border-color: var(--accent); }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .preset-chip {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: 0.15s;
+    }
+
+    .preset-chip:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    /* API Modal / Drawer */
+    .api-drawer {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .api-drawer.open { display: block; }
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .api-grid input, .api-grid select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .progress-pill {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Node Graph */
+    .graph-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .node-item {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .node-item:hover { border-color: var(--accent); }
+    .node-item.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .node-item.mastered {
+      border-color: var(--green);
+      background: linear-gradient(135deg, var(--surface-2), var(--green-bg));
+    }
+    .node-item.gap {
+      border-color: var(--red);
+      background: linear-gradient(135deg, var(--surface-2), var(--red-bg));
+    }
+
+    .node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .node-stage {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .node-item.trap .node-stage { color: var(--amber); }
+
+    .status-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+    .node-item.mastered .status-badge { background: var(--green-bg); color: var(--green); }
+    .node-item.gap .status-badge { background: var(--red-bg); color: var(--red); }
+
+    .node-title { font-weight: 700; font-size: 1rem; margin-bottom: 3px; }
+    .node-sub { font-size: 0.84rem; color: var(--muted); }
+
+    .connector {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 28px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      user-select: none;
+    }
+
+    /* Diagnostic Inspector */
+    .concept-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 0.96rem;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.15s;
+    }
+
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { border-color: var(--green); background: var(--green-bg); }
+    .opt-btn.wrong { border-color: var(--red); background: var(--red-bg); }
+
+    .feedback-box {
+      display: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: var(--green-bg); border: 1px solid var(--green); }
+    .feedback-box.bad { background: var(--red-bg); border: 1px solid var(--red); }
+
+    .diagnosis-banner {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      font-size: 0.88rem;
+      display: none;
+    }
+    .diagnosis-banner.show { display: block; }
+
+    .loader {
+      display: none;
+      color: var(--accent);
+      font-size: 0.9rem;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+    .loader.show { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>🧠 ConceptGraph AI</span>
+    <span class="brand-badge">Edvinci 2026</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="toggleApiDrawer()">⚙️ Live AI Key</button>
+    <button class="btn btn-primary" onclick="resetCurrentProgress()">↻ Reset Graph</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Optional Live AI Configuration -->
+  <div id="apiDrawer" class="api-drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>Optional: Connect Live LLM API (OpenRouter / Groq / OpenAI-Compatible)</strong>
+      <span style="font-size:0.8rem; color:var(--muted);">Built-in presets work 100% offline without a key</span>
+    </div>
+    <div class="api-grid">
+      <div>
+        <label style="font-size:0.76rem; color:var(--muted);">Endpoint URL</label>
+        <input id="apiUrl" type="text" value="https://openrouter.ai/api/v1/chat/completions" />
+      </div>
+      <div>
+        <label style="font-size:0.76rem; color:var(--muted);">Model ID</label>
+        <input id="apiModel" type="text" value="qwen/qwen3-32b:free" />
+      </div>
+      <div>
+        <label style="font-size:0.76rem; color:var(--muted);">API Key (Stored only in browser RAM)</label>
+        <input id="apiKey" type="password" placeholder="sk-or-v1-..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Topic Presets -->
+  <div class="hero-panel">
+    <h1>Don't Just Summarize — Find the Missing Prerequisite.</h1>
+    <p>Enter any STEM, coding, or science topic. ConceptGraph AI maps its prerequisite dependency chain, tests each foundation node, and isolates the exact misconception holding you back.</p>
+    <div class="search-row">
+      <input id="topicInput" type="text" placeholder="e.g., Ohm's Law & Series-Parallel Circuits, Recursion, DNA Transcription..." />
+      <button class="btn btn-primary" onclick="handleGenerateTopic()">Generate Concept Graph ⚡</button>
+    </div>
+    <div class="presets">
+      <span>Instant Demo Graphs:</span>
+      <button class="preset-chip" onclick="loadPreset('ohms')">⚡ Ohm's Law & Circuits</button>
+      <button class="preset-chip" onclick="loadPreset('dna')">🧬 DNA Transcription & Mutations</button>
+      <button class="preset-chip" onclick="loadPreset('recursion')">💻 Recursion in Programming</button>
+      <button class="preset-chip" onclick="loadPreset('newton')">🚀 Newton's Second Law</button>
+    </div>
+    <div id="loader" class="loader">⏳ AI is mapping prerequisite nodes & misconception traps...</div>
+  </div>
+
+  <!-- Main Interactive Graph + Diagnostic Panel -->
+  <div class="workspace">
+    <!-- Left: Prerequisite Dependency Tree -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="graphTitle">Prerequisite Dependency Graph</div>
+        <div class="progress-pill" id="masteryScore">Mastery: 0 / 4</div>
+      </div>
+      <div id="graphFlow" class="graph-flow"></div>
+      <div id="diagnosisBanner" class="diagnosis-banner"></div>
+    </div>
+
+    <!-- Right: Node Micro-Challenge Inspector -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="inspectorStage">Node Diagnostic</div>
+        <span class="progress-pill" id="inspectorTag">Select a Node</span>
+      </div>
+      <h3 id="inspectorTitle" style="margin-bottom:8px;">—</h3>
+      <div class="concept-box" id="inspectorSummary">Click any node on the left to inspect its core intuition and take a 30-second diagnostic check.</div>
+
+      <div class="quiz-q" id="quizQuestion"></div>
+      <div class="options-list" id="quizOptions"></div>
+      <div class="feedback-box" id="quizFeedback"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PRESETS = {
+    ohms: {
+      topic: "Ohm's Law & Series-Parallel Circuits",
+      nodes: [
+        {
+          stage: "Foundation 1 • Core Quantity",
+          title: "Electric Potential Difference (Voltage)",
+          sub: "Work done per unit charge driving electron flow.",
+          summary: "Voltage (V = W / Q) is electrical pressure, not flow itself. Without a potential difference between two points, net current is zero.",
+          question: "If 24 J of work moves 4 C of charge across a resistor, what is the potential difference?",
+          options: ["6 V", "96 V", "0.16 V", "20 V"],
+          answer: 0,
+          explanation: "V = W / Q = 24 J / 4 C = 6 V. Students often multiply W × Q by mistake.",
+          remediation: "Review V = W / Q before solving circuit current problems."
+        },
+        {
+          stage: "Foundation 2 • Opposition",
+          title: "Resistance & Geometric Scaling",
+          sub: "How length and cross-sectional area govern resistance.",
+          summary: "Resistance R = ρ(L/A). Doubling a wire's length doubles R, while doubling its cross-sectional area halves R.",
+          question: "A 10 Ω wire is stretched uniformly to double its original length (volume stays constant). What is its new resistance?",
+          options: ["20 Ω", "40 Ω", "5 Ω", "10 Ω"],
+          answer: 1,
+          explanation: "Stretching to 2L halves the area (A/2), so R_new = 2 / (1/2) × 10 Ω = 40 Ω (n²R rule).",
+          remediation: "Practice conservation of volume (A₁L₁ = A₂L₂) in wire-stretching problems."
+        },
+        {
+          stage: "Target Concept • Synthesis",
+          title: "Ohm's Law in Parallel Branches",
+          sub: "Same voltage across branches, current splits inversely with R.",
+          summary: "In parallel, potential difference across every branch equals the supply voltage, while total resistance drops below the smallest branch resistor.",
+          question: "Two resistors (6 Ω and 3 Ω) are connected in parallel across a 6 V battery. What is the total current drawn from the battery?",
+          options: ["1 A", "2 A", "3 A", "0.67 A"],
+          answer: 2,
+          explanation: "R_eq = (6×3)/(6+3) = 2 Ω, so I = V / R_eq = 6 V / 2 Ω = 3 A (1 A through 6 Ω + 2 A through 3 Ω).",
+          remediation: "Calculate branch currents individually (I₁ = V/R₁, I₂ = V/R₂) and sum them."
+        },
+        {
+          stage: "Misconception Trap ⚠️",
+          title: "Does Resistance Depend on Voltage?",
+          sub: "Common confusion between V = IR ratio and physical constants.",
+          summary: "For an ohmic conductor at constant temperature, R is a fixed physical property. Increasing V increases I proportionally—it does NOT increase R.",
+          question: "If the voltage across an ohmic resistor is doubled at constant temperature, what happens to its resistance?",
+          options: ["Resistance doubles", "Resistance halves", "Resistance remains unchanged", "Resistance becomes zero"],
+          answer: 2,
+          explanation: "Doubling V doubles I, keeping the ratio R = V/I constant!",
+          remediation: "Remember: R determines I for a given V; V does not alter R in ohmic conductors."
+        }
+      ]
+    },
+    dna: {
+      topic: "DNA Transcription & Point Mutations",
+      nodes: [
+        {
+          stage: "Foundation 1 • Base Pairing",
+          title: "Complementary Nucleotide Rules",
+          sub: "A-T (or A-U in RNA) and G-C hydrogen bonding.",
+          summary: "During transcription, RNA polymerase reads the 3'→5' DNA template strand and synthesizes a complementary 5'→3' mRNA strand using Uracil (U) instead of Thymine (T).",
+          question: "What mRNA sequence is transcribed from the DNA template strand 3'-TAC-GCA-5'?",
+          options: ["5'-ATG-CGT-3'", "5'-AUG-CGU-3'", "3'-AUG-CGU-5'", "5'-UAC-GCA-3'"],
+          answer: 1,
+          explanation: "T pairs with A, A pairs with U (in RNA), and C pairs with G, running antiparallel 5'→3'.",
+          remediation: "Drill DNA→RNA base pairing (A→U, T→A, C→G, G→C) and 3'/5' polarity."
+        },
+        {
+          stage: "Foundation 2 • Reading Frame",
+          title: "Triplet Codons & Genetic Code",
+          sub: "Three mRNA bases specify one amino acid.",
+          summary: "Ribosomes read mRNA in non-overlapping triplets (codons) starting at AUG (Start codon) until hitting a Stop codon (UAA, UAG, UGA).",
+          question: "How many amino acids are encoded by an mRNA coding region of 30 nucleotides (excluding the stop codon)?",
+          options: ["30", "15", "10", "90"],
+          answer: 2,
+          explanation: "Each codon is 3 nucleotides long: 30 / 3 = 10 amino acids.",
+          remediation: "Practice dividing nucleotide sequence lengths by 3 to find polypeptide length."
+        },
+        {
+          stage: "Target Concept • Synthesis",
+          title: "Frameshift vs. Substitution Mutations",
+          sub: "Why single base insertions disrupt downstream proteins.",
+          summary: "Inserting or deleting 1 or 2 nucleotides shifts the entire triplet reading frame downstream, altering every subsequent amino acid.",
+          question: "Which mutation typically causes the most severe change to a protein's amino acid sequence?",
+          options: [
+            "Silent base substitution at the 3rd codon position",
+            "Single nucleotide deletion near the start of the gene",
+            "Deletion of 3 consecutive nucleotides",
+            "Mutation in a non-coding intron far from splice sites"
+          ],
+          answer: 1,
+          explanation: "A single nucleotide deletion causes a frameshift, scrambling all downstream codons.",
+          remediation: "Compare codon tables before and after a 1-base deletion vs. a 3-base deletion."
+        },
+        {
+          stage: "Misconception Trap ⚠️",
+          title: "Template Strand vs. Coding Strand",
+          sub: "Avoiding double-complementation errors.",
+          summary: "The mRNA sequence matches the DNA coding (non-template) strand directly (with U replacing T)—you only complement the template strand.",
+          question: "If the DNA coding (sense) strand is 5'-ATG-CCC-3', what is the resulting mRNA?",
+          options: ["5'-UAC-GGG-3'", "5'-AUG-CCC-3'", "3'-AUG-CCC-5'", "5'-TAC-GGG-3'"],
+          answer: 1,
+          explanation: "The coding strand already matches mRNA! Just swap T for U to get 5'-AUG-CCC-3'.",
+          remediation: "Always check whether a problem gives the 'template' strand or the 'coding' strand."
+        }
+      ]
+    },
+    recursion: {
+      topic: "Recursion & Call Stack Execution",
+      nodes: [
+        {
+          stage: "Foundation 1 • Termination",
+          title: "Base Case Design",
+          sub: "The stopping condition that prevents infinite recursion.",
+          summary: "Every recursive function needs at least one base case that returns a direct value without making another recursive call.",
+          question: "What happens if a recursive Python function omits its base case?",
+          options: [
+            "It returns None automatically",
+            "It raises RecursionError (stack overflow)",
+            "It executes faster using tail optimization",
+            "It converts into a while loop"
+          ],
+          answer: 1,
+          explanation: "Without a reachable base case, call frames accumulate until Python hits its recursion depth limit.",
+          remediation: "Always write the base case on line 1 of every recursive function."
+        },
+        {
+          stage: "Foundation 2 • State Reduction",
+          title: "Converging Subproblems",
+          sub: "Moving strictly closer to the base case on every call.",
+          summary: "Each recursive call must shrink or simplify the input (e.g., n - 1 or arr[1:]) so it is guaranteed to reach the base case.",
+          question: "In factorial(n), if the base case is n == 0, which recursive call properly converges for positive integers?",
+          options: ["factorial(n + 1)", "factorial(n)", "factorial(n - 1)", "factorial(-n)"],
+          answer: 2,
+          explanation: "Decreasing n by 1 on each step guarantees any positive integer reaches 0.",
+          remediation: "Trace input values across 3 calls to verify monotonic progress toward the base case."
+        },
+        {
+          stage: "Target Concept • Synthesis",
+          title: "Call Stack Unwinding",
+          sub: "How return values bubble back up from deepest calls.",
+          summary: "Recursive calls pause at the call line until the inner call returns, then resume execution in Last-In, First-Out (LIFO) order.",
+          question: "What does f(3) return for: def f(n): return 1 if n <= 1 else n + f(n - 1)?",
+          options: ["3", "5", "6", "7"],
+          answer: 2,
+          explanation: "f(3) = 3 + f(2) = 3 + (2 + f(1)) = 3 + 2 + 1 = 6.",
+          remediation: "Draw a call tree from top to bottom, then evaluate return values from bottom to top."
+        },
+        {
+          stage: "Misconception Trap ⚠️",
+          title: "Code Before vs. After Recursive Call",
+          sub: "Why print placement reverses output order.",
+          summary: "Statements before the recursive call run top-down (pre-order); statements after the recursive call run bottom-up during stack unwinding (post-order).",
+          question: "If countdown(2) runs: if n==0: return; countdown(n-1); print(n), what prints?",
+          options: ["2 then 1", "1 then 2", "2 then 1 then 0", "Nothing"],
+          answer: 1,
+          explanation: "Because print(n) is AFTER countdown(n-1), the deepest frame (n=1) prints first, followed by n=2.",
+          remediation: "Trace stack frames step-by-step whenever statements appear after the recursive call."
+        }
+      ]
+    },
+    newton: {
+      topic: "Newton's Second Law & Net Force",
+      nodes: [
+        {
+          stage: "Foundation 1 • Vector Sum",
+          title: "Free-Body Diagrams & Net Force",
+          sub: "Combining opposing and perpendicular forces.",
+          summary: "Acceleration depends on the vector sum (net force) of all external forces acting ON the object, not any single force alone.",
+          question: "A 5 kg block is pulled right with 20 N and experiences 5 N of kinetic friction left. What is the net force?",
+          options: ["25 N right", "15 N right", "4 N right", "15 N left"],
+          answer: 1,
+          explanation: "Opposing forces subtract: F_net = 20 N - 5 N = 15 N to the right.",
+          remediation: "Always isolate the object and subtract opposing forces before using F = ma."
+        },
+        {
+          stage: "Foundation 2 • Proportionality",
+          title: "Mass, Force & Acceleration (F = ma)",
+          sub: "Direct proportionality to F_net, inverse to mass.",
+          summary: "Acceleration a = F_net / m. For the same net force, doubling mass cuts acceleration in half.",
+          question: "Using the previous 5 kg block with F_net = 15 N, what is its acceleration?",
+          options: ["75 m/s²", "3 m/s²", "0.33 m/s²", "10 m/s²"],
+          answer: 1,
+          explanation: "a = F_net / m = 15 N / 5 kg = 3 m/s².",
+          remediation: "Keep SI units consistent: kg for mass, N for force, m/s² for acceleration."
+        },
+        {
+          stage: "Target Concept • Synthesis",
+          title: "Connected Systems & Tension",
+          sub: "Two blocks pulled together share the same acceleration.",
+          summary: "Treat connected masses as a single system first to find total acceleration, then isolate one mass to find internal tension.",
+          question: "A 2 kg and a 3 kg block are tied together and pulled on a frictionless floor with 10 N. What is their shared acceleration?",
+          options: ["5 m/s²", "3.33 m/s²", "2 m/s²", "50 m/s²"],
+          answer: 2,
+          explanation: "Total mass = 2 + 3 = 5 kg. Acceleration a = 10 N / 5 kg = 2 m/s².",
+          remediation: "Solve multi-body problems in two steps: whole-system acceleration first, internal forces second."
+        },
+        {
+          stage: "Misconception Trap ⚠️",
+          title: "Zero Net Force ≠ Zero Velocity",
+          sub: "Distinguishing constant velocity from rest.",
+          summary: "When F_net = 0, acceleration is zero—meaning the object either stays at rest OR continues moving at constant velocity.",
+          question: "A box slides across a floor at a constant 4 m/s while pushed with 12 N. What is the friction force?",
+          options: ["0 N", "Less than 12 N", "12 N opposite to motion", "48 N"],
+          answer: 2,
+          explanation: "Constant velocity means a = 0, so F_net = 0. Thus friction must equal 12 N!",
+          remediation: "Whenever you see 'constant velocity', immediately write F_net = 0."
+        }
+      ]
+    }
+  };
+
+  let currentGraph = null;
+  let selectedNodeIdx = 0;
+  let nodeStatus = []; // 'untested' | 'mastered' | 'gap'
+
+  function toggleApiDrawer() {
+    document.getElementById("apiDrawer").classList.toggle("open");
+  }
+
+  function loadPreset(key) {
+    const data = JSON.parse(JSON.stringify(PRESETS[key]));
+    document.getElementById("topicInput").value = data.topic;
+    initGraph(data);
+  }
+
+  function initGraph(graphData) {
+    currentGraph = graphData;
+    selectedNodeIdx = 0;
+    nodeStatus = graphData.nodes.map(() => "untested");
+    document.getElementById("graphTitle").textContent = graphData.topic;
+    renderGraph();
+    selectNode(0);
+    updateDiagnosis();
+  }
+
+  function resetCurrentProgress() {
+    if (!currentGraph) return;
+    nodeStatus = currentGraph.nodes.map(() => "untested");
+    renderGraph();
+    selectNode(selectedNodeIdx);
+    updateDiagnosis();
+  }
+
+  function renderGraph() {
+    const container = document.getElementById("graphFlow");
+    container.innerHTML = "";
+
+    currentGraph.nodes.forEach((node, idx) => {
+      const status = nodeStatus[idx];
+      const div = document.createElement("div");
+      div.className = `node-item ${idx === selectedNodeIdx ? "active" : ""} ${status === "mastered" ? "mastered" : ""} ${status === "gap" ? "gap" : ""} ${idx === 3 ? "trap" : ""}`;
+      div.onclick = () => selectNode(idx);
+
+      let badgeText = "Click to Test";
+      if (status === "mastered") badgeText = "✓ Mastered";
+      if (status === "gap") badgeText = "✕ Gap Detected";
+
+      div.innerHTML = `
+        <div class="node-top">
+          <span class="node-stage">${node.stage}</span>
+          <span class="status-badge">${badgeText}</span>
+        </div>
+        <div class="node-title">${node.title}</div>
+        <div class="node-sub">${node.sub}</div>
+      `;
+      container.appendChild(div);
+
+      if (idx < currentGraph.nodes.length - 1) {
+        const conn = document.createElement("div");
+        conn.className = "connector";
+        conn.textContent = "↓ feeds into";
+        container.appendChild(conn);
+      }
+    });
+
+    const masteredCount = nodeStatus.filter(s => s === "mastered").length;
+    document.getElementById("masteryScore").textContent = `Mastery: ${masteredCount} / ${currentGraph.nodes.length}`;
+  }
+
+  function selectNode(idx) {
+    selectedNodeIdx = idx;
+    renderGraph();
+
+    const node = currentGraph.nodes[idx];
+    document.getElementById("inspectorStage").textContent = node.stage;
+    document.getElementById("inspectorTag").textContent = `Node ${idx + 1} of ${currentGraph.nodes.length}`;
+    document.getElementById("inspectorTitle").textContent = node.title;
+    document.getElementById("inspectorSummary").textContent = node.summary;
+    document.getElementById("quizQuestion").textContent = "Diagnostic Check: " + node.question;
+
+    const optsEl = document.getElementById("quizOptions");
+    optsEl.innerHTML = "";
+    const fbEl = document.getElementById("quizFeedback");
+    fbEl.className = "feedback-box";
+    fbEl.innerHTML = "";
+
+    node.options.forEach((optText, optIdx) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = `${String.fromCharCode(65 + optIdx)}. ${optText}`;
+      btn.onclick = () => evaluateAnswer(idx, optIdx, btn);
+      optsEl.appendChild(btn);
+    });
+  }
+
+  function evaluateAnswer(nodeIdx, chosenIdx, clickedBtn) {
+    const node = currentGraph.nodes[nodeIdx];
+    const allBtns = document.querySelectorAll(".opt-btn");
+    allBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === node.answer) b.classList.add("correct");
+    });
+
+    const fbEl = document.getElementById("quizFeedback");
+    if (chosenIdx === node.answer) {
+      nodeStatus[nodeIdx] = "mastered";
+      fbEl.className = "feedback-box show ok";
+      fbEl.innerHTML = `<strong>✓ Concept Verified!</strong> ${node.explanation}`;
+    } else {
+      clickedBtn.classList.add("wrong");
+      nodeStatus[nodeIdx] = "gap";
+      fbEl.className = "feedback-box show bad";
+      fbEl.innerHTML = `<strong>⚠️ Root-Cause Gap Detected:</strong> ${node.explanation}<br><br><strong>Action Plan:</strong> ${node.remediation}`;
+    }
+
+    renderGraph();
+    updateDiagnosis();
+  }
+
+  function updateDiagnosis() {
+    const banner = document.getElementById("diagnosisBanner");
+    const firstGapIdx = nodeStatus.findIndex(s => s === "gap");
+
+    if (firstGapIdx !== -1) {
+      const gapNode = currentGraph.nodes[firstGapIdx];
+      banner.className = "diagnosis-banner show";
+      banner.innerHTML = `<strong>🔍 Root-Cause Diagnosis:</strong> Your earliest conceptual blocker is <strong>Node ${firstGapIdx + 1} (${gapNode.title})</strong>. Fix this foundation first before advancing to later nodes.<br><em>Recommended Fix:</em> ${gapNode.remediation}`;
+    } else if (nodeStatus.every(s => s === "mastered")) {
+      banner.className = "diagnosis-banner show";
+      banner.style.borderColor = "var(--green)";
+      banner.style.background = "var(--green-bg)";
+      banner.innerHTML = `<strong>🎉 Full Concept Mastery!</strong> All prerequisites and misconception traps for <strong>${currentGraph.topic}</strong> are verified.`;
+    } else {
+      banner.className = "diagnosis-banner";
+    }
+  }
+
+  async function handleGenerateTopic() {
+    const topic = document.getElementById("topicInput").value.trim();
+    if (!topic) return alert("Please enter a topic first!");
+
+    // Check if matches a built-in preset keyword
+    const lower = topic.toLowerCase();
+    if (lower.includes("ohm") || lower.includes("circuit")) return loadPreset("ohms");
+    if (lower.includes("dna") || lower.includes("transcription")) return loadPreset("dna");
+    if (lower.includes("recursion")) return loadPreset("recursion");
+    if (lower.includes("newton")) return loadPreset("newton");
+
+    const apiKey = document.getElementById("apiKey").value.trim();
+    const apiUrl = document.getElementById("apiUrl").value.trim();
+    const apiModel = document.getElementById("apiModel").value.trim();
+
+    if (!apiKey) {
+      // Fallback dynamic template if no API key is entered
+      initGraph({
+        topic: topic,
+        nodes: [
+          {
+            stage: "Foundation 1 • Core Definition",
+            title: `Fundamental Principles of ${topic}`,
+            sub: "Core definitions, units, and baseline intuition.",
+            summary: `Before solving complex problems in ${topic}, you must master its governing definitions and conserved quantities. (Add a free OpenRouter/Groq key in 'Live AI Key' for full custom AI generation!)`,
+            question: `What is the best first step when analyzing a new problem in ${topic}?`,
+            options: [
+              "Memorize the final formula without checking conditions",
+              "Identify known quantities, boundary conditions, and core laws",
+              "Guess the output from similar-looking examples",
+              "Skip units and dimensional checks"
+            ],
+            answer: 1,
+            explanation: "Identifying boundary conditions and governing principles prevents 80% of downstream errors.",
+            remediation: `Write down the 3 core definitions of ${topic} in your own words.`
+          },
+          {
+            stage: "Foundation 2 • Mechanism",
+            title: `How Variables Interact in ${topic}`,
+            sub: "Cause-and-effect relationships between key parameters.",
+            summary: `Understanding how changing one input affects the system in ${topic} builds predictive intuition.`,
+            question: "When one independent variable is doubled in a linear relationship, what happens to the dependent output?",
+            options: ["It stays constant", "It doubles proportionally", "It becomes zero", "It squares"],
+            answer: 1,
+            explanation: "Direct linear proportionality means scaling the input by k scales the output by k.",
+            remediation: "Test extreme values (0, 1, 2x) to verify how formulas behave."
+          },
+          {
+            stage: "Target Concept • Synthesis",
+            title: `Applied Problem Solving in ${topic}`,
+            sub: "Combining prerequisites into multi-step reasoning.",
+            summary: `Mastery of ${topic} comes from connecting foundational rules to real multi-step scenarios.`,
+            question: "Why do multi-step problems fail even when the final formula is known?",
+            options: [
+              "An earlier prerequisite assumption was violated",
+              "Calculators round too early",
+              "The topic has no rules",
+              "Formulas never apply"
+            ],
+            answer: 0,
+            explanation: "Almost every multi-step error traces back to an unverified prerequisite condition.",
+            remediation: "Verify each intermediate step before plugging numbers into the final equation."
+          },
+          {
+            stage: "Misconception Trap ⚠️",
+            title: `Common Trap in ${topic}`,
+            sub: "Surface pattern-matching vs. deep conceptual reasoning.",
+            summary: `Students often confuse correlation with causation or apply a special-case shortcut outside its valid domain.`,
+            question: "When is a special-case shortcut valid to use?",
+            options: [
+              "Always, in every problem",
+              "Only when all underlying assumptions of that shortcut hold true",
+              "Never",
+              "Only on multiple-choice tests"
+            ],
+            answer: 1,
+            explanation: "Every shortcut relies on hidden assumptions—checking them avoids trap answers.",
+            remediation: "List the exact conditions required before applying any shortcut."
+          }
+        ]
+      });
+      return;
+    }
+
+    const loader = document.getElementById("loader");
+    loader.classList.add("show");
+
+    const prompt = `Generate a 4-node prerequisite learning graph for the topic: "${topic}".
+Return ONLY valid JSON matching this exact schema (no markdown fences):
+{
+  "topic": "${topic}",
+  "nodes": [
+    {
+      "stage": "Foundation 1 • Core Concept",
+      "title": "...",
+      "sub": "...",
+      "summary": "2-sentence clear intuition",
+      "question": "Conceptual diagnostic MCQ",
+      "options": ["opt0", "opt1", "opt2", "opt3"],
+      "answer": 0,
+      "explanation": "Why the right answer is right and common mistake",
+      "remediation": "1-sentence targeted study fix"
+    }
+  ]
+}
+Include exactly 4 nodes: Foundation 1, Foundation 2, Target Concept, and Misconception Trap.`;
+
+    try {
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: apiModel,
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.4
+        })
+      });
+      const json = await res.json();
+      const rawText = json.choices[0].message.content.replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(rawText);
+      initGraph(parsed);
+    } catch (err) {
+      alert("Live API call failed (" + err.message + "). Check your API key/model or use the instant presets!");
+    } finally {
+      loader.classList.remove("show");
+    }
+  }
+
+  // Load default graph on boot
+  loadPreset("ohms");
+</script>
+</body>
+</html>
